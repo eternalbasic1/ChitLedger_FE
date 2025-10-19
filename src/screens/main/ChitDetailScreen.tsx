@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  SafeAreaView,
+} from "react-native";
 import {
   Text,
   Card,
@@ -12,6 +18,8 @@ import {
 } from "react-native-paper";
 import { useChitDashboard } from "../../hooks/useDashboard";
 import { useChits } from "../../hooks/useChits";
+import { useChitSchedules } from "../../hooks/useSchedules";
+import { usePayments } from "../../hooks/usePayments";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
 import { EmptyState } from "../../components/common/EmptyState";
 
@@ -34,30 +42,67 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
 
   const {
     data: chitData,
-    isLoading,
-    error,
-    refetch,
+    isLoading: chitLoading,
+    error: chitError,
+    refetch: refetchChit,
   } = useChitDashboard(chitId);
+
+  const {
+    data: schedulesData,
+    isLoading: schedulesLoading,
+    error: schedulesError,
+    refetch: refetchSchedules,
+  } = useChitSchedules(chitId);
+
+  const {
+    payments: paymentsData,
+    paymentsLoading,
+    paymentsError,
+    refetch: refetchPayments,
+  } = usePayments();
+
+  const isLoading = chitLoading || schedulesLoading || paymentsLoading;
+  const error = chitError || schedulesError || paymentsError;
 
   const { addExternalMember, addMemberLoading } = useChits();
 
   const onRefresh = () => {
-    refetch();
+    refetchChit();
+    refetchSchedules();
+    refetchPayments();
   };
 
-  const handleUpdateMonth = () => {
-    // TODO: Navigate to update month screen
-    console.log("Update month pressed");
+  const handleUpdateMonth = (schedule: any) => {
+    navigation.navigate(
+      "UpdateMonth" as never,
+      {
+        chitId,
+        monthNumber: schedule.month_number,
+        scheduleId: schedule.id,
+        currentAmount: schedule.no_lift_amount,
+      } as never
+    );
   };
 
-  const handleAssignLifter = () => {
-    // TODO: Navigate to assign lifter screen
-    console.log("Assign lifter pressed");
+  const handleAssignLifter = (schedule: any) => {
+    navigation.navigate(
+      "AssignLifter" as never,
+      {
+        chitId,
+        monthNumber: schedule.month_number,
+        scheduleId: schedule.id,
+      } as never
+    );
   };
 
-  const handleRecordPayment = () => {
-    // TODO: Navigate to record payment screen
-    console.log("Record payment pressed");
+  const handleRecordPayment = (monthNumber?: number) => {
+    navigation.navigate(
+      "RecordPayment" as never,
+      {
+        chitId,
+        monthNumber,
+      } as never
+    );
   };
 
   const handleAddMember = () => {
@@ -92,7 +137,7 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
           title="Error Loading Chit"
           description="There was a problem loading this chit. Please try again."
           actionText="Retry"
-          onAction={refetch}
+          onAction={onRefresh}
         />
       </View>
     );
@@ -217,7 +262,7 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
               </Button>
               <Button
                 mode="outlined"
-                onPress={handleRecordPayment}
+                onPress={() => handleRecordPayment()}
                 style={styles.actionButton}
                 icon="cash"
               >
@@ -307,65 +352,213 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
     </View>
   );
 
-  const renderSchedulesTab = () => (
-    <View style={styles.tabContent}>
-      <Text variant="titleMedium" style={styles.tabTitle}>
-        📆 Monthly Schedules
-      </Text>
+  const renderSchedulesTab = () => {
+    const schedules = schedulesData || [];
 
-      {chitData.schedules.map((schedule) => (
-        <Card
-          key={schedule.month_number}
-          style={styles.scheduleCard}
-          onPress={() => handleSchedulePress(schedule.month_number)}
-        >
-          <Card.Content>
-            <View style={styles.scheduleHeader}>
-              <Text variant="titleSmall" style={styles.scheduleTitle}>
-                Month {schedule.month_number}
+    return (
+      <View style={styles.tabContent}>
+        <Text variant="titleMedium" style={styles.tabTitle}>
+          📆 Monthly Schedules
+        </Text>
+
+        {schedules.map((schedule) => (
+          <Card key={schedule.month_number} style={styles.scheduleCard}>
+            <Card.Content>
+              <View style={styles.scheduleHeader}>
+                <Text variant="titleSmall" style={styles.scheduleTitle}>
+                  Month {schedule.month_number}
+                </Text>
+                <Chip
+                  mode="outlined"
+                  style={[
+                    styles.statusChip,
+                    schedule.lifted_by_name
+                      ? styles.completedChip
+                      : styles.pendingChip,
+                  ]}
+                >
+                  {schedule.lifted_by_name ? "✅ Completed" : "⏳ Pending"}
+                </Chip>
+              </View>
+
+              <Text variant="bodySmall" style={styles.scheduleDetail}>
+                👤 Lifter: {schedule.lifted_by_name || "Not assigned"}
               </Text>
-              <Chip
-                mode="outlined"
-                style={[
-                  styles.statusChip,
-                  schedule.is_lifted
-                    ? styles.completedChip
-                    : styles.pendingChip,
-                ]}
-              >
-                {schedule.is_lifted ? "✅ Completed" : "⏳ Pending"}
-              </Chip>
-            </View>
 
-            <Text variant="bodySmall" style={styles.scheduleDetail}>
-              👤 Lifter: {schedule.lifter_name || "Not assigned"}
-            </Text>
+              <Text variant="bodySmall" style={styles.scheduleDetail}>
+                💰 Lift: ₹{parseFloat(schedule.lift_amount).toLocaleString()} |
+                No-Lift: ₹{parseFloat(schedule.no_lift_amount).toLocaleString()}
+              </Text>
 
-            <Text variant="bodySmall" style={styles.scheduleDetail}>
-              💰 Lift: ₹{parseFloat(schedule.lift_amount).toLocaleString()} |
-              No-Lift: ₹{parseFloat(schedule.no_lift_amount).toLocaleString()}
-            </Text>
-          </Card.Content>
-        </Card>
-      ))}
-    </View>
-  );
+              {isOrganizer && (
+                <View style={styles.scheduleActions}>
+                  <Button
+                    mode="outlined"
+                    onPress={() => handleUpdateMonth(schedule)}
+                    style={styles.scheduleActionButton}
+                    icon="pencil"
+                    compact
+                  >
+                    Edit Amount
+                  </Button>
+                  <Button
+                    mode="outlined"
+                    onPress={() => handleAssignLifter(schedule)}
+                    style={styles.scheduleActionButton}
+                    icon="account-arrow-right"
+                    compact
+                  >
+                    Assign Lifter
+                  </Button>
+                  <Button
+                    mode="outlined"
+                    onPress={() => handleRecordPayment(schedule.month_number)}
+                    style={styles.scheduleActionButton}
+                    icon="cash"
+                    compact
+                  >
+                    Record Payment
+                  </Button>
+                </View>
+              )}
+            </Card.Content>
+          </Card>
+        ))}
+      </View>
+    );
+  };
 
-  const renderPaymentsTab = () => (
-    <View style={styles.tabContent}>
-      <Text variant="titleMedium" style={styles.tabTitle}>
-        💳 Payments History
-      </Text>
+  const renderPaymentsTab = () => {
+    // Filter payments for this specific chit
+    const chitPayments =
+      paymentsData?.filter(
+        (payment: any) =>
+          payment.chit_schedule &&
+          schedulesData?.some(
+            (schedule: any) => schedule.id === payment.chit_schedule
+          )
+      ) || [];
 
-      <EmptyState
-        icon="card-outline"
-        title="No Payments Yet"
-        description="Payment records will appear here once members start making payments."
-        actionText="Record Payment"
-        onAction={handleRecordPayment}
-      />
-    </View>
-  );
+    // Group payments by month
+    const paymentsByMonth = chitPayments.reduce(
+      (acc: Record<number, any[]>, payment: any) => {
+        const month = payment.month_number;
+        if (!acc[month]) {
+          acc[month] = [];
+        }
+        acc[month].push(payment);
+        return acc;
+      },
+      {} as Record<number, any[]>
+    );
+
+    return (
+      <View style={styles.tabContent}>
+        <Text variant="titleMedium" style={styles.tabTitle}>
+          💳 Payments History
+        </Text>
+
+        {chitPayments.length === 0 ? (
+          <EmptyState
+            icon="card-outline"
+            title="No Payments Yet"
+            description="Payment records will appear here once members start making payments."
+            actionText="Record Payment"
+            onAction={handleRecordPayment}
+          />
+        ) : (
+          <View style={styles.paymentsContainer}>
+            {Object.keys(paymentsByMonth)
+              .sort((a, b) => Number(a) - Number(b))
+              .map((month) => {
+                const monthNum = Number(month);
+                return (
+                  <Card key={month} style={styles.monthCard}>
+                    <Card.Content>
+                      <Text variant="titleSmall" style={styles.monthTitle}>
+                        Month {month} Payments
+                      </Text>
+                      <Text variant="bodySmall" style={styles.monthSubtitle}>
+                        {paymentsByMonth[monthNum].length} payment(s) recorded
+                      </Text>
+
+                      {paymentsByMonth[monthNum].map((payment: any) => (
+                        <Card
+                          key={payment.payment_id}
+                          style={styles.paymentCard}
+                          mode="outlined"
+                        >
+                          <Card.Content>
+                            <View style={styles.paymentHeader}>
+                              <Text
+                                variant="titleSmall"
+                                style={styles.paymentMember}
+                              >
+                                {payment.member_name}
+                              </Text>
+                              <Chip
+                                mode="outlined"
+                                style={[
+                                  styles.paymentStatusChip,
+                                  payment.status === "paid"
+                                    ? styles.paidChip
+                                    : payment.status === "late"
+                                    ? styles.lateChip
+                                    : styles.pendingChip,
+                                ]}
+                              >
+                                {payment.status === "paid"
+                                  ? "✅ Paid"
+                                  : payment.status === "late"
+                                  ? "⚠️ Late"
+                                  : "⏳ Pending"}
+                              </Chip>
+                            </View>
+
+                            <Text
+                              variant="bodySmall"
+                              style={styles.paymentDetail}
+                            >
+                              📱 {payment.member_phone}
+                            </Text>
+
+                            <Text
+                              variant="bodySmall"
+                              style={styles.paymentDetail}
+                            >
+                              💰 Amount: ₹
+                              {parseFloat(payment.amount_paid).toLocaleString()}
+                              {parseFloat(payment.amount_paid) < 0 && (
+                                <Text style={styles.lifterText}>
+                                  {" "}
+                                  (Lifter - Received Money)
+                                </Text>
+                              )}
+                            </Text>
+
+                            <Text
+                              variant="bodySmall"
+                              style={styles.paymentDetail}
+                            >
+                              📅 Date:{" "}
+                              {payment.payment_date
+                                ? new Date(
+                                    payment.payment_date
+                                  ).toLocaleDateString()
+                                : "Not set"}
+                            </Text>
+                          </Card.Content>
+                        </Card>
+                      ))}
+                    </Card.Content>
+                  </Card>
+                );
+              })}
+          </View>
+        )}
+      </View>
+    );
+  };
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -383,7 +576,7 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
@@ -403,7 +596,7 @@ export const ChitDetailScreen: React.FC<ChitDetailScreenProps> = ({
           label="Add Member"
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -562,5 +755,61 @@ const styles = StyleSheet.create({
     margin: 16,
     right: 0,
     bottom: 0,
+  },
+  scheduleActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: 12,
+    gap: 8,
+  },
+  scheduleActionButton: {
+    flex: 1,
+    minWidth: "30%",
+  },
+  paymentsContainer: {
+    gap: 16,
+  },
+  monthCard: {
+    marginBottom: 8,
+  },
+  monthTitle: {
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
+  monthSubtitle: {
+    color: "#666",
+    marginBottom: 12,
+  },
+  paymentCard: {
+    marginBottom: 8,
+  },
+  paymentHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  paymentMember: {
+    fontWeight: "bold",
+    flex: 1,
+  },
+  paymentStatusChip: {
+    marginLeft: 8,
+  },
+  paidChip: {
+    backgroundColor: "#E8F5E8",
+    borderColor: "#4CAF50",
+  },
+  lateChip: {
+    backgroundColor: "#FFF3E0",
+    borderColor: "#FF9800",
+  },
+  paymentDetail: {
+    marginBottom: 4,
+    color: "#666",
+  },
+  lifterText: {
+    color: "#4CAF50",
+    fontWeight: "bold",
   },
 });

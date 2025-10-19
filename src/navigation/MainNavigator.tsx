@@ -11,6 +11,9 @@ import { PaymentsScreen } from "../screens/main/PaymentsScreen";
 import { ProfileScreen } from "../screens/main/ProfileScreen";
 import { CreateChitScreen } from "../screens/main/CreateChitScreen";
 import { ChitDetailScreen } from "../screens/main/ChitDetailScreen";
+import { UpdateMonthScreen } from "../screens/main/UpdateMonthScreen";
+import { AssignLifterScreen } from "../screens/main/AssignLifterScreen";
+import { RecordPaymentScreen } from "../screens/main/RecordPaymentScreen";
 
 export type MainStackParamList = {
   MainTabs: undefined;
@@ -18,8 +21,13 @@ export type MainStackParamList = {
   PaymentDetails: { paymentId: number };
   CreateChit: undefined;
   EditChit: { chitId: number };
-  UpdateMonth: { chitId: number; monthNumber: number };
-  AssignLifter: { chitId: number; monthNumber: number };
+  UpdateMonth: {
+    chitId: number;
+    monthNumber: number;
+    scheduleId: number;
+    currentAmount: string;
+  };
+  AssignLifter: { chitId: number; monthNumber: number; scheduleId: number };
   RecordPayment: { chitId: number; monthNumber?: number };
   AddMember: { chitId: number };
   MemberDetails: { chitId: number; memberId: number; memberType: string };
@@ -132,6 +140,33 @@ export const MainNavigator: React.FC = () => {
         options={{
           headerShown: true,
           title: "Chit Details",
+          headerBackTitle: "Back",
+        }}
+      />
+      <Stack.Screen
+        name="UpdateMonth"
+        component={UpdateMonthScreen}
+        options={{
+          headerShown: true,
+          title: "Update Month Amount",
+          headerBackTitle: "Back",
+        }}
+      />
+      <Stack.Screen
+        name="AssignLifter"
+        component={AssignLifterScreen}
+        options={{
+          headerShown: true,
+          title: "Assign Lifter",
+          headerBackTitle: "Back",
+        }}
+      />
+      <Stack.Screen
+        name="RecordPayment"
+        component={RecordPaymentScreen}
+        options={{
+          headerShown: true,
+          title: "Record Payment",
           headerBackTitle: "Back",
         }}
       />

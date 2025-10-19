@@ -1,5 +1,11 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  SafeAreaView,
+} from "react-native";
 import { Text, FAB, ActivityIndicator } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
 import { EmptyState } from "../../components/common/EmptyState";
@@ -54,7 +60,7 @@ export const ChitsScreen: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
@@ -102,7 +108,7 @@ export const ChitsScreen: React.FC = () => {
         onPress={handleCreateChit}
         label="New Chit"
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

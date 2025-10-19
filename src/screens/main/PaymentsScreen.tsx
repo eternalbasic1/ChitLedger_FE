@@ -1,5 +1,11 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  SafeAreaView,
+} from "react-native";
 import { Text, Card, ActivityIndicator } from "react-native-paper";
 import { EmptyState } from "../../components/common/EmptyState";
 import { usePayments } from "../../hooks/usePayments";
@@ -48,7 +54,7 @@ export const PaymentsScreen: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
@@ -80,13 +86,17 @@ export const PaymentsScreen: React.FC = () => {
         ) : (
           <View style={styles.paymentsList}>
             {payments.map((payment) => (
-              <Card key={payment.id} style={styles.paymentCard} mode="outlined">
+              <Card
+                key={payment.payment_id}
+                style={styles.paymentCard}
+                mode="outlined"
+              >
                 <Card.Content>
                   <Text variant="titleMedium" style={styles.paymentTitle}>
-                    Payment #{payment.id}
+                    Payment #{payment.payment_id}
                   </Text>
                   <Text variant="bodyMedium" style={styles.paymentAmount}>
-                    Amount: ₹{payment.amount_paid}
+                    Amount: ₹{parseFloat(payment.amount_paid).toLocaleString()}
                   </Text>
                   <Text variant="bodySmall" style={styles.paymentStatus}>
                     Status: {payment.status}
@@ -100,13 +110,19 @@ export const PaymentsScreen: React.FC = () => {
                   <Text variant="bodySmall" style={styles.paymentMember}>
                     Member: {payment.member_name} ({payment.member_type})
                   </Text>
+                  <Text variant="bodySmall" style={styles.paymentChit}>
+                    Chit: {payment.chit_title}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.paymentMonth}>
+                    Month: {payment.month_number}
+                  </Text>
                 </Card.Content>
               </Card>
             ))}
           </View>
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -164,6 +180,14 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   paymentMember: {
+    color: COLORS.textSecondary,
+    marginTop: SPACING.xs,
+  },
+  paymentChit: {
+    color: COLORS.textSecondary,
+    marginTop: SPACING.xs,
+  },
+  paymentMonth: {
     color: COLORS.textSecondary,
     marginTop: SPACING.xs,
   },

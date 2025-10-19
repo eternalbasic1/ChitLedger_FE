@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  SafeAreaView,
+} from "react-native";
 import { Text, Card, Button, TextInput, Chip, FAB } from "react-native-paper";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -379,7 +385,7 @@ export const CreateChitScreen: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}
@@ -421,7 +427,7 @@ export const CreateChitScreen: React.FC = () => {
           maxSlots={remainingSlots}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

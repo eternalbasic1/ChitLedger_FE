@@ -1,5 +1,11 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  SafeAreaView,
+} from "react-native";
 import { Text, Card, Button, FAB, Chip, ProgressBar } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
 import { useAuth } from "../../hooks/useAuth";
@@ -60,7 +66,7 @@ export const DashboardScreen: React.FC = () => {
     ) || 0;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
@@ -198,7 +204,7 @@ export const DashboardScreen: React.FC = () => {
         onPress={handleCreateChit}
         label="Create Chit"
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

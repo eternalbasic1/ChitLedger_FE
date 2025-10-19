@@ -81,17 +81,18 @@ export interface ChitSchedule {
 }
 
 export interface Payment {
-  id: number;
+  payment_id: number;
+  membership: number | null;
+  external_member: number;
   chit_schedule: number;
-  verified_member: number | null;
-  external_member: number | null;
   month_number: number;
   amount_paid: string;
-  status: "paid" | "pending" | "late";
   payment_date: string | null;
-  created_at: string;
+  status: string;
   member_name: string;
-  member_type: "verified" | "external";
+  member_phone: string;
+  member_type: string;
+  chit_title: string;
 }
 
 export interface DashboardStats {
