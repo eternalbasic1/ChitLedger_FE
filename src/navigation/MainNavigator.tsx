@@ -4,11 +4,13 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { COLORS } from "../utils/constants";
 
-// Import screens (you'll need to create these)
+// Import screens
 import { DashboardScreen } from "../screens/main/DashboardScreen";
 import { ChitsScreen } from "../screens/main/ChitsScreen";
 import { PaymentsScreen } from "../screens/main/PaymentsScreen";
 import { ProfileScreen } from "../screens/main/ProfileScreen";
+import { CreateChitScreen } from "../screens/main/CreateChitScreen";
+import { ChitDetailScreen } from "../screens/main/ChitDetailScreen";
 
 export type MainStackParamList = {
   MainTabs: undefined;
@@ -16,6 +18,12 @@ export type MainStackParamList = {
   PaymentDetails: { paymentId: number };
   CreateChit: undefined;
   EditChit: { chitId: number };
+  UpdateMonth: { chitId: number; monthNumber: number };
+  AssignLifter: { chitId: number; monthNumber: number };
+  RecordPayment: { chitId: number; monthNumber?: number };
+  AddMember: { chitId: number };
+  MemberDetails: { chitId: number; memberId: number; memberType: string };
+  MonthlyReport: { chitId: number };
 };
 
 export type MainTabParamList = {
@@ -109,7 +117,25 @@ export const MainNavigator: React.FC = () => {
       }}
     >
       <Stack.Screen name="MainTabs" component={MainTabs} />
-      {/* Add other screens here as you create them */}
+      <Stack.Screen
+        name="CreateChit"
+        component={CreateChitScreen}
+        options={{
+          headerShown: true,
+          title: "Create New Chit",
+          headerBackTitle: "Back",
+        }}
+      />
+      <Stack.Screen
+        name="ChitDetails"
+        component={ChitDetailScreen}
+        options={{
+          headerShown: true,
+          title: "Chit Details",
+          headerBackTitle: "Back",
+        }}
+      />
+      {/* TODO: Add other screens as they are created */}
     </Stack.Navigator>
   );
 };

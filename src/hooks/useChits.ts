@@ -57,6 +57,7 @@ export const useChits = () => {
     chits: chitsQuery.data || [],
     chitsLoading: chitsQuery.isLoading,
     chitsError: chitsQuery.error,
+    refetch: chitsQuery.refetch,
     createChit: createChitMutation.mutateAsync,
     updateChit: updateChitMutation.mutateAsync,
     deleteChit: deleteChitMutation.mutateAsync,

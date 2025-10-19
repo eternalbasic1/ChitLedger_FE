@@ -17,7 +17,9 @@ interface ChitCardProps {
 }
 
 export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
-  const progress = calculateProgress(chit.current_month, chit.duration_months);
+  const currentMonth = chit.current_month || 1;
+  const progress = calculateProgress(currentMonth, chit.duration_months);
+  const status = chit.status || "active";
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -50,13 +52,13 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
             </View>
             <Chip
               mode="outlined"
-              textStyle={{ color: getStatusColor(chit.status), fontSize: 12 }}
+              textStyle={{ color: getStatusColor(status), fontSize: 12 }}
               style={[
                 styles.statusChip,
-                { backgroundColor: `${getStatusColor(chit.status)}20` },
+                { backgroundColor: `${getStatusColor(status)}20` },
               ]}
             >
-              {chit.status.toUpperCase()}
+              {status.toUpperCase()}
             </Chip>
           </View>
         </LinearGradient>
@@ -102,7 +104,7 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
                 Progress
               </Text>
               <Text variant="bodySmall" style={styles.progressText}>
-                Month {chit.current_month} of {chit.duration_months}
+                Month {currentMonth} of {chit.duration_months}
               </Text>
             </View>
             <ProgressBar

@@ -42,18 +42,19 @@ export interface CreateChitRequest {
 }
 
 export interface Chit {
-  id: number;
+  chit_id: number;
   title: string;
   total_slots: number;
   total_amount: string;
   lift_amount: string;
-  no_lift_amount: string;
+  no_lift_amount?: string;
   start_date: string;
   duration_months: number;
-  organizer: User;
-  status: "active" | "completed" | "cancelled";
+  organizer_name: string;
+  member_count: number;
+  status?: "active" | "completed" | "cancelled";
   created_at: string;
-  current_month: number;
+  current_month?: number;
 }
 
 export interface ExternalMember {

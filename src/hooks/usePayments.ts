@@ -53,6 +53,7 @@ export const usePayments = () => {
     payments: paymentsQuery.data || [],
     paymentsLoading: paymentsQuery.isLoading,
     paymentsError: paymentsQuery.error,
+    refetch: paymentsQuery.refetch,
     createPayment: createPaymentMutation.mutateAsync,
     updatePaymentStatus: updatePaymentStatusMutation.mutateAsync,
     bulkUpdatePayments: bulkUpdatePaymentsMutation.mutateAsync,
