@@ -47,7 +47,7 @@ export const FormPhoneInput: React.FC<FormPhoneInputProps> = ({
             maxLength={10}
           />
           {error && (
-            <HelperText type="error" visible={!!error}>
+            <HelperText type="error" visible={true}>
               {error.message}
             </HelperText>
           )}

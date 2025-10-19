@@ -4,7 +4,7 @@ import { DashboardStats, ChitDashboard } from "../types/api";
 export const dashboardService = {
   getOrganizerDashboard: async (): Promise<DashboardStats> => {
     try {
-      const response = await api.get("/dashboard/organizer/");
+      const response = await api.get("/api/dashboard/organizer/");
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -13,7 +13,7 @@ export const dashboardService = {
 
   getChitDashboard: async (chitId: number): Promise<ChitDashboard> => {
     try {
-      const response = await api.get(`/dashboard/chit/${chitId}/`);
+      const response = await api.get(`/api/dashboard/chit/${chitId}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -23,7 +23,7 @@ export const dashboardService = {
   getCurrentMonthDetails: async (chitId: number): Promise<any> => {
     try {
       const response = await api.get(
-        `/dashboard/chit/${chitId}/current-month/`
+        `/api/dashboard/chit/${chitId}/current-month/`
       );
       return response.data;
     } catch (error) {
@@ -38,7 +38,7 @@ export const dashboardService = {
   ): Promise<any> => {
     try {
       const response = await api.get(
-        `/dashboard/chit/${chitId}/member-history/?member_id=${memberId}&member_type=${memberType}`
+        `/api/dashboard/chit/${chitId}/member-history/?member_id=${memberId}&member_type=${memberType}`
       );
       return response.data;
     } catch (error) {
@@ -53,7 +53,7 @@ export const dashboardService = {
   ): Promise<any> => {
     try {
       const response = await api.get(
-        `/dashboard/chit/${chitId}/check-eligibility/?member_id=${memberId}&member_type=${memberType}`
+        `/api/dashboard/chit/${chitId}/check-eligibility/?member_id=${memberId}&member_type=${memberType}`
       );
       return response.data;
     } catch (error) {
@@ -63,7 +63,7 @@ export const dashboardService = {
 
   validateChitCompletion: async (chitId: number): Promise<any> => {
     try {
-      const response = await api.get(`/dashboard/chit/${chitId}/validate/`);
+      const response = await api.get(`/api/dashboard/chit/${chitId}/validate/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -73,7 +73,7 @@ export const dashboardService = {
   getMonthlyReport: async (chitId: number): Promise<any> => {
     try {
       const response = await api.get(
-        `/dashboard/chit/${chitId}/monthly-report/`
+        `/api/dashboard/chit/${chitId}/monthly-report/`
       );
       return response.data;
     } catch (error) {
@@ -84,7 +84,7 @@ export const dashboardService = {
   getPaymentReminders: async (chitId: number): Promise<any> => {
     try {
       const response = await api.get(
-        `/dashboard/chit/${chitId}/payment-reminders/`
+        `/api/dashboard/chit/${chitId}/payment-reminders/`
       );
       return response.data;
     } catch (error) {

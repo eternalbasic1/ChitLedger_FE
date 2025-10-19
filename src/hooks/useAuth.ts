@@ -10,6 +10,7 @@ export const useAuth = () => {
     mutationFn: authService.login,
     onSuccess: (data) => {
       queryClient.setQueryData(["user"], data.user);
+      queryClient.setQueryData(["authStatus"], true);
     },
   });
 
@@ -17,6 +18,7 @@ export const useAuth = () => {
     mutationFn: authService.signup,
     onSuccess: (data) => {
       queryClient.setQueryData(["user"], data.user);
+      queryClient.setQueryData(["authStatus"], true);
     },
   });
 
@@ -24,6 +26,7 @@ export const useAuth = () => {
     mutationFn: authService.logout,
     onSuccess: () => {
       queryClient.setQueryData(["user"], null);
+      queryClient.setQueryData(["authStatus"], false);
       queryClient.clear();
     },
   });
@@ -42,14 +45,12 @@ export const useAuth = () => {
     queryKey: ["authStatus"],
     queryFn: authService.checkAuthStatus,
     retry: false,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
   });
 
   return {
     user: userQuery.data,
     isLoading: userQuery.isLoading,
-    isAuthenticated: !!userQuery.data && authStatusQuery.data,
+    isAuthenticated: Boolean(userQuery.data && authStatusQuery.data),
     login: loginMutation.mutateAsync,
     signup: signupMutation.mutateAsync,
     logout: logoutMutation.mutateAsync,

@@ -34,7 +34,7 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-      <Card style={styles.card} mode="elevated">
+      <Card style={styles.card} mode="outlined">
         <LinearGradient
           colors={[COLORS.primary, COLORS.primaryLight]}
           style={styles.gradientHeader}
@@ -49,7 +49,7 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
               </Text>
             </View>
             <Chip
-              mode="flat"
+              mode="outlined"
               textStyle={{ color: getStatusColor(chit.status), fontSize: 12 }}
               style={[
                 styles.statusChip,
@@ -106,7 +106,7 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
               </Text>
             </View>
             <ProgressBar
-              progress={progress / 100}
+              progress={Number(progress) / 100}
               color={COLORS.primary}
               style={styles.progressBar}
             />

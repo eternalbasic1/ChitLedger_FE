@@ -9,7 +9,7 @@ import {
 export const chitService = {
   getChits: async (): Promise<Chit[]> => {
     try {
-      const response = await api.get("/chits/");
+      const response = await api.get("/api/chits/");
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -18,7 +18,7 @@ export const chitService = {
 
   getChitById: async (id: number): Promise<Chit> => {
     try {
-      const response = await api.get(`/chits/${id}/`);
+      const response = await api.get(`/api/chits/${id}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -27,7 +27,7 @@ export const chitService = {
 
   createChit: async (chitData: CreateChitRequest): Promise<Chit> => {
     try {
-      const response = await api.post("/chits/", chitData);
+      const response = await api.post("/api/chits/", chitData);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -39,7 +39,7 @@ export const chitService = {
     chitData: Partial<CreateChitRequest>
   ): Promise<Chit> => {
     try {
-      const response = await api.put(`/chits/${id}/`, chitData);
+      const response = await api.put(`/api/chits/${id}/`, chitData);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -48,7 +48,7 @@ export const chitService = {
 
   deleteChit: async (id: number): Promise<void> => {
     try {
-      await api.delete(`/chits/${id}/`);
+      await api.delete(`/api/chits/${id}/`);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -60,7 +60,7 @@ export const chitService = {
   ): Promise<ExternalMember> => {
     try {
       const response = await api.post(
-        `/chits/${chitId}/add-external-member/`,
+        `/api/chits/${chitId}/add-external-member/`,
         memberData
       );
       return response.data;
@@ -76,7 +76,7 @@ export const chitService = {
     external_members: ExternalMember[];
   }> => {
     try {
-      const response = await api.get(`/chits/${chitId}/members/`);
+      const response = await api.get(`/api/chits/${chitId}/members/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -85,7 +85,7 @@ export const chitService = {
 
   getChitSchedules: async (chitId: number): Promise<ChitSchedule[]> => {
     try {
-      const response = await api.get(`/chits/${chitId}/schedules/`);
+      const response = await api.get(`/api/chits/${chitId}/schedules/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -98,7 +98,7 @@ export const chitService = {
   ): Promise<ChitSchedule> => {
     try {
       const response = await api.patch(
-        `/schedules/${scheduleId}/update-month/`,
+        `/api/schedules/${scheduleId}/update-month/`,
         {
           no_lift_amount: noLiftAmount,
         }
@@ -116,7 +116,7 @@ export const chitService = {
   ): Promise<ChitSchedule> => {
     try {
       const response = await api.post(
-        `/schedules/${scheduleId}/assign-lifter/`,
+        `/api/schedules/${scheduleId}/assign-lifter/`,
         {
           member_type: memberType,
           member_id: memberId,

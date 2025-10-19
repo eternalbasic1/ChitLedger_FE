@@ -64,7 +64,7 @@ export const FormInput: React.FC<FormInputProps> = ({
             style={styles.input}
           />
           {error && (
-            <HelperText type="error" visible={!!error}>
+            <HelperText type="error" visible={true}>
               {error.message}
             </HelperText>
           )}

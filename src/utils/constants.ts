@@ -35,7 +35,8 @@ export const FONT_SIZES = {
 };
 
 export const API_CONFIG = {
-  BASE_URL: "http://192.168.1.100:8000/api/", // Change to your backend IP
+  // For React Native, use your computer's IP address instead of localhost
+  BASE_URL: "http://192.168.1.8:8000/", // Your backend URL
   TIMEOUT: 10000,
 };
 

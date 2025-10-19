@@ -14,7 +14,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
 import { FormInput } from "../../components/forms/FormInput";
-import { FormPhoneInput } from "../../components/forms/FormPhoneInput";
+import { FormPhoneInputWithCountry } from "../../components/forms/FormPhoneInputWithCountry";
 import { useAuthContext } from "../../context/AuthContext";
 import { loginSchema } from "../../utils/validation";
 import { LoginRequest } from "../../types/api";
@@ -29,14 +29,28 @@ interface Props {
   navigation: LoginScreenNavigationProp;
 }
 
+interface Country {
+  code: string;
+  name: string;
+  dialCode: string;
+  flag: string;
+}
+
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { login, loginLoading } = useAuthContext();
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<Country>({
+    code: "IN",
+    name: "India",
+    dialCode: "+91",
+    flag: "🇮🇳",
+  });
 
   const {
     control,
     handleSubmit,
     formState: { errors },
+    getValues,
   } = useForm<LoginRequest>({
     resolver: yupResolver(loginSchema),
     defaultValues: {
@@ -47,7 +61,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const onSubmit = async (data: LoginRequest) => {
     try {
-      await login(data);
+      // Format phone number with country code
+      const formattedData = {
+        ...data,
+        phone_number: `${selectedCountry.dialCode}${data.phone_number}`,
+      };
+      await login(formattedData);
     } catch (error: any) {
       Alert.alert(
         "Login Failed",
@@ -78,18 +97,20 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             </Text>
           </View>
 
-          <Card style={styles.formCard} mode="elevated">
+          <Card style={styles.formCard} mode="outlined">
             <Card.Content>
               <Text variant="headlineSmall" style={styles.formTitle}>
                 Welcome Back
               </Text>
 
               <View style={styles.form}>
-                <FormPhoneInput
+                <FormPhoneInputWithCountry
                   name="phone_number"
                   control={control}
                   label="Mobile Number"
                   placeholder="Enter your mobile number"
+                  onCountryChange={setSelectedCountry}
+                  defaultCountry={selectedCountry}
                 />
 
                 <FormInput

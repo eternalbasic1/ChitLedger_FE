@@ -18,7 +18,7 @@ export interface BulkPaymentUpdate {
 export const paymentService = {
   getPayments: async (): Promise<Payment[]> => {
     try {
-      const response = await api.get("/payments/");
+      const response = await api.get("/api/payments/");
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -27,7 +27,7 @@ export const paymentService = {
 
   getPaymentById: async (id: number): Promise<Payment> => {
     try {
-      const response = await api.get(`/payments/${id}/`);
+      const response = await api.get(`/api/payments/${id}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -38,7 +38,7 @@ export const paymentService = {
     paymentData: CreatePaymentRequest
   ): Promise<Payment> => {
     try {
-      const response = await api.post("/payments/", paymentData);
+      const response = await api.post("/api/payments/", paymentData);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -50,7 +50,7 @@ export const paymentService = {
     status: "paid" | "pending" | "late"
   ): Promise<Payment> => {
     try {
-      const response = await api.patch(`/payments/${id}/update-status/`, {
+      const response = await api.patch(`/api/payments/${id}/update-status/`, {
         status,
       });
       return response.data;
@@ -61,7 +61,9 @@ export const paymentService = {
 
   getPaymentsByChit: async (chitId: number): Promise<Payment[]> => {
     try {
-      const response = await api.get(`/payments/by-chit/?chit_id=${chitId}`);
+      const response = await api.get(
+        `/api/payments/by-chit/?chit_id=${chitId}`
+      );
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -74,7 +76,7 @@ export const paymentService = {
   ): Promise<Payment[]> => {
     try {
       const response = await api.get(
-        `/payments/by-month/?chit_id=${chitId}&month_number=${monthNumber}`
+        `/api/payments/by-month/?chit_id=${chitId}&month_number=${monthNumber}`
       );
       return response.data;
     } catch (error) {
@@ -88,7 +90,7 @@ export const paymentService = {
   ): Promise<{ message: string; updated_count: number }> => {
     try {
       const response = await api.post(
-        `/dashboard/chit/${chitId}/bulk-payment-update/`,
+        `/api/dashboard/chit/${chitId}/bulk-payment-update/`,
         { updates }
       );
       return response.data;

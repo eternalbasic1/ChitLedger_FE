@@ -28,7 +28,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   return (
     <Chip
-      mode="flat"
+      mode="outlined"
       textStyle={[
         styles.chipText,
         { color: getPaymentStatusColor(status) },

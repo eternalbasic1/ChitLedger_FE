@@ -8,6 +8,13 @@ import { useAuthContext } from "../context/AuthContext";
 export const RootNavigator: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuthContext();
 
+  console.log(
+    "RootNavigator - isAuthenticated:",
+    isAuthenticated,
+    "isLoading:",
+    isLoading
+  );
+
   if (isLoading) {
     return <LoadingSpinner message="Initializing app..." />;
   }

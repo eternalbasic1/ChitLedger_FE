@@ -4,7 +4,7 @@ import { PHONE_NUMBER_REGEX } from "./constants";
 export const loginSchema = Yup.object({
   phone_number: Yup.string()
     .required("Phone number is required")
-    .matches(PHONE_NUMBER_REGEX, "Enter valid 10-digit mobile number"),
+    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number"),
   password: Yup.string()
     .required("Password is required")
     .min(6, "Password must be at least 6 characters"),
@@ -16,7 +16,7 @@ export const signupSchema = Yup.object({
     .min(2, "Name must be at least 2 characters"),
   phone_number: Yup.string()
     .required("Phone number is required")
-    .matches(PHONE_NUMBER_REGEX, "Enter valid 10-digit mobile number"),
+    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number"),
   password: Yup.string()
     .required("Password is required")
     .min(6, "Password must be at least 6 characters"),
@@ -72,4 +72,43 @@ export const paymentSchema = Yup.object({
   status: Yup.string()
     .required("Payment status is required")
     .oneOf(["paid", "pending", "late"], "Invalid payment status"),
+});
+
+export const otpSchema = Yup.object({
+  otp: Yup.string()
+    .required("OTP is required")
+    .length(6, "OTP must be 6 digits")
+    .matches(/^\d{6}$/, "OTP must contain only numbers"),
+});
+
+export const forgotPasswordWithOTPSchema = Yup.object({
+  phone_number: Yup.string()
+    .required("Phone number is required")
+    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number"),
+  otp: Yup.string()
+    .required("OTP is required")
+    .length(6, "OTP must be 6 digits")
+    .matches(/^\d{6}$/, "OTP must contain only numbers"),
+  newPassword: Yup.string()
+    .required("New password is required")
+    .min(6, "Password must be at least 6 characters"),
+});
+
+export const signupWithOTPSchema = Yup.object({
+  name: Yup.string()
+    .required("Name is required")
+    .min(2, "Name must be at least 2 characters"),
+  phone_number: Yup.string()
+    .required("Phone number is required")
+    .matches(/^[6-9]\d{9}$/, "Enter valid 10-digit mobile number"),
+  password: Yup.string()
+    .required("Password is required")
+    .min(6, "Password must be at least 6 characters"),
+  confirm_password: Yup.string()
+    .required("Confirm password is required")
+    .oneOf([Yup.ref("password")], "Passwords must match"),
+  otp: Yup.string()
+    .required("OTP is required")
+    .length(6, "OTP must be 6 digits")
+    .matches(/^\d{6}$/, "OTP must contain only numbers"),
 });
