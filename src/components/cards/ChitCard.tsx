@@ -1,8 +1,14 @@
 import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
-import { Card, Text, ProgressBar, Chip } from "react-native-paper";
+import { Text, ProgressBar, Chip } from "react-native-paper";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { Chit } from "../../types/api";
 import {
   formatCurrency,
@@ -10,16 +16,38 @@ import {
   calculateProgress,
 } from "../../utils/formatting";
 import { SPACING, COLORS } from "../../utils/constants";
+import { GlassCard, SimpleGlassCard } from "../glassmorphism";
 
 interface ChitCardProps {
   chit: Chit;
   onPress: () => void;
 }
 
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
+
 export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
   const currentMonth = chit.current_month || 1;
   const progress = calculateProgress(currentMonth, chit.duration_months);
   const status = chit.status || "active";
+
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.95);
+    opacity.value = withTiming(0.9, { duration: 150 });
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1);
+    opacity.value = withTiming(1, { duration: 150 });
+  };
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
+  }));
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -35,10 +63,16 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
   };
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-      <Card style={styles.card} mode="outlined">
+    <AnimatedTouchableOpacity
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      activeOpacity={0.8}
+      style={animatedStyle}
+    >
+      <SimpleGlassCard style={styles.card} variant="light" shadow={true}>
         <LinearGradient
-          colors={[COLORS.primary, COLORS.primaryLight]}
+          colors={COLORS.gradientPrimary}
           style={styles.gradientHeader}
         >
           <View style={styles.header}>
@@ -52,7 +86,11 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
             </View>
             <Chip
               mode="outlined"
-              textStyle={{ color: getStatusColor(status), fontSize: 12 }}
+              textStyle={{
+                color: getStatusColor(status),
+                fontSize: 12,
+                fontWeight: "600",
+              }}
               style={[
                 styles.statusChip,
                 { backgroundColor: `${getStatusColor(status)}20` },
@@ -63,14 +101,16 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
           </View>
         </LinearGradient>
 
-        <Card.Content style={styles.content}>
+        <View style={styles.content}>
           <View style={styles.row}>
             <View style={styles.infoItem}>
-              <Ionicons
-                name="wallet-outline"
-                size={20}
-                color={COLORS.primary}
-              />
+              <View style={styles.iconContainer}>
+                <Ionicons
+                  name="wallet-outline"
+                  size={20}
+                  color={COLORS.primary}
+                />
+              </View>
               <View style={styles.infoText}>
                 <Text variant="bodySmall" style={styles.label}>
                   Total Amount
@@ -82,11 +122,13 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
             </View>
 
             <View style={styles.infoItem}>
-              <Ionicons
-                name="people-outline"
-                size={20}
-                color={COLORS.primary}
-              />
+              <View style={styles.iconContainer}>
+                <Ionicons
+                  name="people-outline"
+                  size={20}
+                  color={COLORS.primary}
+                />
+              </View>
               <View style={styles.infoText}>
                 <Text variant="bodySmall" style={styles.label}>
                   Total Slots
@@ -107,15 +149,17 @@ export const ChitCard: React.FC<ChitCardProps> = ({ chit, onPress }) => {
                 Month {currentMonth} of {chit.duration_months}
               </Text>
             </View>
-            <ProgressBar
-              progress={Number(progress) / 100}
-              color={COLORS.primary}
-              style={styles.progressBar}
-            />
+            <View style={styles.progressContainer}>
+              <ProgressBar
+                progress={Number(progress) / 100}
+                color={COLORS.primary}
+                style={styles.progressBar}
+              />
+            </View>
           </View>
-        </Card.Content>
-      </Card>
-    </TouchableOpacity>
+        </View>
+      </SimpleGlassCard>
+    </AnimatedTouchableOpacity>
   );
 };
 
@@ -123,22 +167,18 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: SPACING.md,
     marginVertical: SPACING.sm,
-    borderRadius: 16,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
+    borderRadius: 24,
+    overflow: "hidden",
   },
   gradientHeader: {
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: SPACING.md,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    padding: SPACING.md,
   },
   headerContent: {
     flex: 1,
@@ -146,19 +186,23 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#FFFFFF",
-    fontWeight: "bold",
+    fontWeight: "700",
     marginBottom: 4,
+    fontSize: 18,
   },
   subtitle: {
     color: "#FFFFFF",
     opacity: 0.9,
+    fontSize: 12,
   },
   statusChip: {
-    height: 28,
-    borderRadius: 14,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.3)",
   },
   content: {
-    paddingTop: SPACING.md,
+    padding: SPACING.md,
   },
   row: {
     flexDirection: "row",
@@ -170,16 +214,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flex: 1,
   },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(99, 102, 241, 0.1)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: SPACING.sm,
+  },
   infoText: {
-    marginLeft: SPACING.sm,
+    flex: 1,
   },
   label: {
     color: COLORS.textSecondary,
     marginBottom: 2,
+    fontSize: 12,
+    fontWeight: "500",
   },
   value: {
     color: COLORS.text,
-    fontWeight: "600",
+    fontWeight: "700",
+    fontSize: 16,
   },
   progressSection: {
     marginTop: SPACING.sm,
@@ -192,11 +248,17 @@ const styles = StyleSheet.create({
   },
   progressText: {
     color: COLORS.textSecondary,
-    fontWeight: "500",
+    fontWeight: "600",
+    fontSize: 12,
+  },
+  progressContainer: {
+    backgroundColor: "rgba(99, 102, 241, 0.1)",
+    borderRadius: 8,
+    padding: 4,
   },
   progressBar: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.border,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "transparent",
   },
 });

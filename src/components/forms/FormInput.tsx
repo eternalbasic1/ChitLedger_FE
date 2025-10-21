@@ -1,8 +1,9 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { TextInput, HelperText } from "react-native-paper";
+import { HelperText } from "react-native-paper";
 import { Controller, Control } from "react-hook-form";
-import { SPACING } from "../../utils/constants";
+import { SPACING, COLORS } from "../../utils/constants";
+import { GlassInput } from "../glassmorphism";
 
 interface FormInputProps {
   name: string;
@@ -42,7 +43,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         fieldState: { error },
       }) => (
         <View style={styles.container}>
-          <TextInput
+          <GlassInput
             label={label}
             placeholder={placeholder}
             value={value}
@@ -53,21 +54,10 @@ export const FormInput: React.FC<FormInputProps> = ({
             multiline={multiline}
             numberOfLines={numberOfLines}
             disabled={disabled}
-            error={!!error}
-            mode="outlined"
-            left={leftIcon ? <TextInput.Icon icon={leftIcon} /> : undefined}
-            right={
-              rightIcon ? (
-                <TextInput.Icon icon={rightIcon} onPress={onRightIconPress} />
-              ) : undefined
-            }
+            error={error?.message}
+            variant="light"
             style={styles.input}
           />
-          {error && (
-            <HelperText type="error" visible={true}>
-              {error.message}
-            </HelperText>
-          )}
         </View>
       )}
     />
