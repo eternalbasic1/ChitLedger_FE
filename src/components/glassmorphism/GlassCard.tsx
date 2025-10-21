@@ -1,0 +1,62 @@
+import React from "react";
+import { View, StyleSheet, ViewStyle } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
+import { COLORS } from "../../utils/constants";
+
+interface GlassCardProps {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  variant?: "light" | "dark";
+  intensity?: number;
+  borderRadius?: number;
+  padding?: number;
+  margin?: number;
+  shadow?: boolean;
+}
+
+export const GlassCard: React.FC<GlassCardProps> = ({
+  children,
+  style,
+  variant = "light",
+  intensity = 20,
+  borderRadius = 20,
+  padding = 20,
+  margin = 0,
+  shadow = true,
+}) => {
+  const isDark = variant === "dark";
+
+  const glassStyle = {
+    borderRadius,
+    padding,
+    margin,
+    borderWidth: 1,
+    borderColor: isDark ? COLORS.glassBorderDark : COLORS.glassBorder,
+    backgroundColor: isDark ? COLORS.surfaceDark : COLORS.surface,
+    ...(shadow && {
+      shadowColor: isDark ? COLORS.glassShadowDark : COLORS.glassShadow,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.3,
+      shadowRadius: 16,
+      elevation: 8,
+    }),
+  };
+
+  return (
+    <View style={[glassStyle, style]}>
+      <BlurView
+        intensity={intensity}
+        tint={isDark ? "dark" : "light"}
+        style={StyleSheet.absoluteFillObject}
+      />
+      <View style={styles.content}>{children}</View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  content: {
+    zIndex: 1,
+  },
+});

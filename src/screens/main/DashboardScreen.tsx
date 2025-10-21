@@ -6,13 +6,21 @@ import {
   RefreshControl,
   SafeAreaView,
 } from "react-native";
-import { Text, Card, Button, FAB, Chip, ProgressBar } from "react-native-paper";
+import { Text, FAB, Chip, ProgressBar } from "react-native-paper";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useAuth } from "../../hooks/useAuth";
 import { useDashboard } from "../../hooks/useDashboard";
 import { ChitCard } from "../../components/cards/ChitCard";
 import { EmptyState } from "../../components/common/EmptyState";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
+import {
+  GlassCard,
+  GlassButton,
+  SimpleGlassCard,
+} from "../../components/glassmorphism";
+import { COLORS } from "../../utils/constants";
 
 export const DashboardScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -67,142 +75,135 @@ export const DashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={[COLORS.background, "#F1F5F9"]}
+        style={StyleSheet.absoluteFillObject}
+      />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl refreshing={dashboardLoading} onRefresh={onRefresh} />
         }
+        showsVerticalScrollIndicator={false}
       >
-        <Text variant="headlineSmall" style={styles.welcomeText}>
-          👋 Welcome back, {user?.name || "User"}!
-        </Text>
+        {/* Welcome Header */}
+        <SimpleGlassCard style={styles.welcomeCard} variant="light">
+          <View style={styles.welcomeContent}>
+            <View style={styles.welcomeTextContainer}>
+              <Text variant="headlineMedium" style={styles.welcomeText}>
+                👋 Welcome back!
+              </Text>
+              <Text variant="titleMedium" style={styles.userName}>
+                {user?.name || "User"}
+              </Text>
+            </View>
+            <View style={styles.welcomeIcon}>
+              <Ionicons name="sparkles" size={32} color={COLORS.primary} />
+            </View>
+          </View>
+        </SimpleGlassCard>
 
         {/* Quick Stats */}
-        <Card style={styles.statsCard}>
-          <Card.Content>
-            <Text variant="titleMedium" style={styles.statsTitle}>
+        <SimpleGlassCard style={styles.statsCard} variant="light">
+          <View style={styles.statsHeader}>
+            <Text variant="titleLarge" style={styles.statsTitle}>
               📊 Quick Stats
             </Text>
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <Text variant="headlineMedium" style={styles.statNumber}>
-                  {totalChits}
-                </Text>
-                <Text variant="bodySmall" style={styles.statLabel}>
-                  Total Chits
-                </Text>
+            <Ionicons name="analytics" size={24} color={COLORS.primary} />
+          </View>
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <View
+                style={[
+                  styles.statIcon,
+                  { backgroundColor: `${COLORS.primary}20` },
+                ]}
+              >
+                <Ionicons name="wallet" size={20} color={COLORS.primary} />
               </View>
-              <View style={styles.statItem}>
-                <Text variant="headlineMedium" style={styles.statNumber}>
-                  {activeChits}
-                </Text>
-                <Text variant="bodySmall" style={styles.statLabel}>
-                  Active Month
-                </Text>
-              </View>
-              <View style={styles.statItem}>
-                <Text variant="headlineMedium" style={styles.statNumber}>
-                  ₹{pendingPayments}
-                </Text>
-                <Text variant="bodySmall" style={styles.statLabel}>
-                  Pending Pay
-                </Text>
-              </View>
+              <Text variant="headlineLarge" style={styles.statNumber}>
+                {totalChits}
+              </Text>
+              <Text variant="bodyMedium" style={styles.statLabel}>
+                Total Chits
+              </Text>
             </View>
-          </Card.Content>
-        </Card>
+            <View style={styles.statItem}>
+              <View
+                style={[
+                  styles.statIcon,
+                  { backgroundColor: `${COLORS.success}20` },
+                ]}
+              >
+                <Ionicons name="trending-up" size={20} color={COLORS.success} />
+              </View>
+              <Text variant="headlineLarge" style={styles.statNumber}>
+                {activeChits}
+              </Text>
+              <Text variant="bodyMedium" style={styles.statLabel}>
+                Active Month
+              </Text>
+            </View>
+            <View style={styles.statItem}>
+              <View
+                style={[
+                  styles.statIcon,
+                  { backgroundColor: `${COLORS.warning}20` },
+                ]}
+              >
+                <Ionicons name="time" size={20} color={COLORS.warning} />
+              </View>
+              <Text variant="headlineLarge" style={styles.statNumber}>
+                ₹{pendingPayments}
+              </Text>
+              <Text variant="bodyMedium" style={styles.statLabel}>
+                Pending Pay
+              </Text>
+            </View>
+          </View>
+        </SimpleGlassCard>
 
         {/* My Chits Section */}
-        <Text variant="titleMedium" style={styles.sectionTitle}>
-          💰 My Chits
-        </Text>
+        <View style={styles.sectionHeader}>
+          <Text variant="titleLarge" style={styles.sectionTitle}>
+            💰 My Chits
+          </Text>
+          <GlassButton
+            title="View All"
+            onPress={() => {}}
+            variant="glass"
+            size="small"
+          />
+        </View>
 
         {dashboard?.chits && dashboard.chits.length > 0 ? (
           dashboard.chits.map((chit) => (
-            <Card
+            <ChitCard
               key={chit.chit_id}
-              style={styles.chitCard}
+              chit={chit}
               onPress={() => handleChitPress(chit.chit_id)}
-            >
-              <Card.Content>
-                <View style={styles.chitHeader}>
-                  <Text variant="titleMedium" style={styles.chitTitle}>
-                    {chit.title}
-                  </Text>
-                  <Text variant="bodyLarge" style={styles.chitArrow}>
-                    {">"}
-                  </Text>
-                </View>
-
-                <Text variant="bodyMedium" style={styles.chitAmount}>
-                  ₹{parseFloat(chit.total_amount).toLocaleString()} •{" "}
-                  {chit.duration_months} Months
-                </Text>
-
-                <View style={styles.chitDetails}>
-                  <Text variant="bodySmall" style={styles.chitDetail}>
-                    👥 {chit.total_members} Members
-                  </Text>
-                  <Text variant="bodySmall" style={styles.chitDetail}>
-                    📅{" "}
-                    {chit.current_month
-                      ? `Started: ${new Date(
-                          chit.start_date
-                        ).toLocaleDateString()}`
-                      : `Starts: ${new Date(
-                          chit.start_date
-                        ).toLocaleDateString()}`}
-                  </Text>
-                </View>
-
-                {chit.current_month && (
-                  <View style={styles.progressContainer}>
-                    <View style={styles.progressInfo}>
-                      <Text variant="bodySmall">
-                        Month {chit.current_month} of {chit.duration_months}
-                      </Text>
-                      <Text variant="bodySmall">
-                        {Math.round(
-                          (chit.current_month / chit.duration_months) * 100
-                        )}
-                        %
-                      </Text>
-                    </View>
-                    <ProgressBar
-                      progress={chit.current_month / chit.duration_months}
-                      style={styles.progressBar}
-                    />
-                  </View>
-                )}
-
-                {chit.pending_payments_count > 0 && (
-                  <Chip
-                    mode="outlined"
-                    style={styles.pendingChip}
-                    textStyle={styles.pendingChipText}
-                  >
-                    {chit.pending_payments_count} pending payments
-                  </Chip>
-                )}
-              </Card.Content>
-            </Card>
+            />
           ))
         ) : (
-          <EmptyState
-            icon="people-outline"
-            title="No Chits Yet"
-            description="You haven't created any chits yet. Create your first chit to get started!"
-            actionText="Create Chit"
-            onAction={handleCreateChit}
-          />
+          <SimpleGlassCard style={styles.emptyStateCard} variant="light">
+            <EmptyState
+              icon="people-outline"
+              title="No Chits Yet"
+              description="You haven't created any chits yet. Create your first chit to get started!"
+              actionText="Create Chit"
+              onAction={handleCreateChit}
+            />
+          </SimpleGlassCard>
         )}
       </ScrollView>
 
-      <FAB
-        icon="plus"
-        style={styles.fab}
+      <GlassButton
+        title="Create Chit"
         onPress={handleCreateChit}
-        label="Create Chit"
+        variant="primary"
+        size="large"
+        style={styles.fab}
+        icon={<Ionicons name="add" size={20} color={COLORS.textLight} />}
       />
     </SafeAreaView>
   );
@@ -211,25 +212,52 @@ export const DashboardScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
+    padding: 20,
+    paddingBottom: 120,
+  },
+  welcomeCard: {
+    marginBottom: 24,
+  },
+  welcomeContent: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  welcomeTextContainer: {
+    flex: 1,
   },
   welcomeText: {
-    marginBottom: 24,
-    fontWeight: "bold",
-    color: "#333",
+    fontWeight: "700",
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  userName: {
+    color: COLORS.textSecondary,
+    fontWeight: "500",
+  },
+  welcomeIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: `${COLORS.primary}20`,
+    justifyContent: "center",
+    alignItems: "center",
   },
   statsCard: {
     marginBottom: 24,
-    elevation: 2,
+  },
+  statsHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
   },
   statsTitle: {
-    marginBottom: 16,
-    fontWeight: "600",
-    color: "#333",
+    fontWeight: "700",
+    color: COLORS.text,
   },
   statsRow: {
     flexDirection: "row",
@@ -237,87 +265,55 @@ const styles = StyleSheet.create({
   },
   statItem: {
     alignItems: "center",
+    flex: 1,
+  },
+  statIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 12,
   },
   statNumber: {
-    fontWeight: "bold",
-    color: "#2196F3",
+    fontWeight: "700",
+    color: COLORS.primary,
+    marginBottom: 4,
   },
   statLabel: {
-    color: "#666",
-    marginTop: 4,
+    color: COLORS.textSecondary,
+    textAlign: "center",
+    fontWeight: "500",
   },
-  sectionTitle: {
-    marginBottom: 16,
-    fontWeight: "600",
-    color: "#666",
-  },
-  chitCard: {
-    marginBottom: 12,
-    elevation: 2,
-  },
-  chitHeader: {
+  sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 16,
   },
-  chitTitle: {
-    fontWeight: "600",
-    flex: 1,
+  sectionTitle: {
+    fontWeight: "700",
+    color: COLORS.text,
   },
-  chitArrow: {
-    color: "#666",
-    fontSize: 18,
-  },
-  chitAmount: {
-    color: "#2196F3",
-    fontWeight: "500",
-    marginBottom: 8,
-  },
-  chitDetails: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-  chitDetail: {
-    color: "#666",
-  },
-  progressContainer: {
-    marginTop: 8,
-  },
-  progressInfo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 4,
-  },
-  progressBar: {
-    height: 6,
-    borderRadius: 3,
-  },
-  pendingChip: {
-    alignSelf: "flex-start",
-    marginTop: 8,
-    backgroundColor: "#FFF3E0",
-  },
-  pendingChipText: {
-    color: "#F57C00",
-    fontSize: 12,
+  emptyStateCard: {
+    marginTop: 20,
   },
   fab: {
     position: "absolute",
-    margin: 16,
-    right: 0,
-    bottom: 0,
+    bottom: 20,
+    right: 20,
+    left: 20,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: COLORS.background,
   },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: "#666",
+    color: COLORS.textSecondary,
+    fontWeight: "500",
   },
 });

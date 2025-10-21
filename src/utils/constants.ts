@@ -1,18 +1,41 @@
 export const COLORS = {
-  primary: "#2E7D32",
-  primaryLight: "#4CAF50",
-  primaryDark: "#1B5E20",
-  secondary: "#FFC107",
-  success: "#4CAF50",
-  warning: "#FF9800",
-  error: "#F44336",
-  info: "#2196F3",
-  background: "#FAFAFA",
-  surface: "#FFFFFF",
-  text: "#212121",
-  textSecondary: "#757575",
-  border: "#E0E0E0",
-  disabled: "#BDBDBD",
+  // Modern Glassmorphism Color Palette
+  primary: "#6366F1", // Indigo
+  primaryLight: "#8B5CF6", // Violet
+  primaryDark: "#4F46E5", // Deep Indigo
+  secondary: "#F59E0B", // Amber
+  accent: "#EC4899", // Pink
+  success: "#10B981", // Emerald
+  warning: "#F59E0B", // Amber
+  error: "#EF4444", // Red
+  info: "#3B82F6", // Blue
+
+  // Glassmorphism Backgrounds
+  background: "#F8FAFC", // Light Gray
+  backgroundDark: "#0F172A", // Dark Slate
+  surface: "rgba(255, 255, 255, 0.25)", // Glass White
+  surfaceDark: "rgba(15, 23, 42, 0.8)", // Glass Dark
+
+  // Text Colors
+  text: "#1E293B", // Dark Slate
+  textSecondary: "#64748B", // Slate
+  textLight: "#F1F5F9", // Light Slate
+
+  // Glass Effects
+  glassBorder: "rgba(255, 255, 255, 0.18)",
+  glassBorderDark: "rgba(255, 255, 255, 0.1)",
+  glassShadow: "rgba(0, 0, 0, 0.1)",
+  glassShadowDark: "rgba(0, 0, 0, 0.3)",
+
+  // Gradients
+  gradientPrimary: ["#6366F1", "#8B5CF6", "#EC4899"],
+  gradientSecondary: ["#10B981", "#3B82F6", "#8B5CF6"],
+  gradientGlass: ["rgba(255, 255, 255, 0.4)", "rgba(255, 255, 255, 0.1)"],
+  gradientGlassDark: ["rgba(255, 255, 255, 0.1)", "rgba(255, 255, 255, 0.05)"],
+
+  // Legacy colors for compatibility
+  border: "#E2E8F0",
+  disabled: "#94A3B8",
 };
 
 export const SPACING = {
